@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101a15"><title>进化战争：文明崛起</title>
+<style>
+:root{--gold:#f3c66a;--muted:#bdc9bc;--green:#8acb78;--red:#ef7770}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#536b3d,#17251b 58%,#0c130f);color:#f5f1df;font-family:system-ui,"Microsoft YaHei",sans-serif;min-height:100vh}
+header{padding:17px 14px 12px;text-align:center;background:#101a15df;border-bottom:1px solid #ffffff1c;position:sticky;top:0;z-index:2}
+h1{margin:0;font-size:22px;letter-spacing:1.5px;color:var(--gold)}header small{color:var(--muted)}
+main{max-width:760px;margin:auto;padding:12px;display:grid;gap:12px}
+.panel{background:linear-gradient(145deg,#293d2eec,#19271fee);border:1px solid #ffffff20;border-radius:17px;padding:14px;box-shadow:0 8px 24px #0005}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#0d1711b8;border:1px solid #ffffff12;border-radius:12px;padding:9px;text-align:center}.stat b{display:block;color:var(--gold);font-size:21px}.stat span{font-size:12px;color:var(--muted)}
+.era{display:flex;align-items:center;gap:12px}.era .emoji{font-size:48px;filter:drop-shadow(0 4px 3px #0006)}.era h2{margin:0 0 4px;font-size:20px}.era p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.progress{height:9px;background:#0c130f;border-radius:20px;overflow:hidden;margin-top:12px}.progress i{display:block;height:100%;background:linear-gradient(90deg,#80b96d,#e6c36d);width:0%;transition:width .25s}
+h3{font-size:16px;margin:0 0 10px;color:#f1d99c}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+button{border:1px solid #ffffff20;border-radius:12px;padding:12px 9px;background:linear-gradient(145deg,#405b43,#2b4132);color:#fff;font-weight:700;font-size:14px;min-height:59px;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.98);filter:brightness(1.15)}button:disabled{opacity:.42;filter:grayscale(.7)}
+button em{display:block;font-style:normal;font-size:11px;color:#c7d2c3;font-weight:400;margin-top:4px}
+.battlefield{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center;text-align:center}
+.side{background:#101a15aa;border:1px solid #ffffff12;border-radius:12px;padding:12px 6px}.side .army{font-size:35px;min-height:44px}.side strong{display:block;font-size:13px}.hp{height:8px;background:#070d09;border-radius:20px;margin-top:8px;overflow:hidden}.hp i{display:block;height:100%;background:var(--green);width:100%;transition:width .25s}.enemy .hp i{background:var(--red)}
+.log{height:92px;overflow:auto;font-size:12px;color:#c3cebf;line-height:1.7;margin-top:10px;background:#101a15aa;border-radius:10px;padding:8px}
+.footer{font-size:11px;color:#94a397;text-align:center;padding:4px 8px 20px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--gold);color:#172018;padding:10px 16px;border-radius:20px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .2s;z-index:5;white-space:nowrap}
+#reset{background:#543432}
+@media(min-width:620px){main{grid-template-columns:1fr 1fr}.wide{grid-column:1/-1}}
+</style></head><body>
+<header><h1>⚔ 进化战争：文明崛起</h1><small>从篝火部落，走向星际文明 · 离线单机</small></header>
+<main>
+<section class="panel wide"><div class="stats">
+<div class="stat"><b id="gold">120</b><span>🪙 金币</span></div><div class="stat"><b id="food">80</b><span>🍖 粮食</span></div><div class="stat"><b id="power">0</b><span>🛡 军队战力</span></div>
+</div></section>
+<section class="panel"><div class="era"><div class="emoji" id="eraIcon">🪵</div><div><h2 id="eraName">原始部落</h2><p id="eraDesc">点燃篝火，集结第一批勇士。</p></div></div>
+<div class="progress"><i id="eraProgress"></i></div><p style="font-size:12px;color:var(--muted);margin:7px 0 0" id="eraHint">进化进度：0 / 100 科技点</p></section>
+<section class="panel"><h3>🏕️ 部落经营</h3><div class="grid">
+<button onclick="gather('food')">🍖 采集食物<em>获得 25 粮食</em></button><button onclick="gather('gold')">🪙 搜寻资源<em>获得 20 金币</em></button>
+<button onclick="research()">🔬 研究科技<em>消耗 15 粮食，获得 20 科技</em></button><button onclick="upgradeEra()" id="evolveBtn">✨ 进化时代<em>研究达标即可进化</em></button>
+</div></section>
+<section class="panel"><h3>🪖 招募军队</h3><div class="grid">
+<button onclick="recruit('warrior')">🗡️ 招募勇士<em>30 粮食 · 战力 +10</em></button><button onclick="recruit('archer')">🏹 招募射手<em>25 金币 · 战力 +14</em></button>
+<button onclick="recruit('elite')">🐎 精锐部队<em>50 粮食 · 战力 +28</em></button><button onclick="heal()">❤️ 休整军队<em>消耗 20 粮食，恢复 30% 生命</em></button>
+</div></section>
+<section class="panel wide"><h3>⚔️ 前线战场</h3><div class="battlefield">
+<div class="side"><div class="army" id="myArmy">🗡️</div><strong>我的军团 · <span id="myHp">100</span>%</strong><div class="hp"><i id="myBar"></i></div></div>
+<div class="side enemy"><div class="army" id="enemyArmy">🐗</div><strong id="enemyName">野兽敌群 · <span id="enemyHp">100</span>%</strong><div class="hp"><i id="enemyBar"></i></div></div></div>
+<button style="width:100%;margin-top:10px;background:linear-gradient(145deg,#90602f,#684321)" onclick="battle()">⚔️ 发起战斗</button>
+<div class="log" id="log">营火升起了。采集资源、研究科技并招募军队，准备迎接第一次战斗！</div></section>
+<section class="panel wide"><h3>🏆 文明纪事</h3><div style="display:flex;justify-content:space-between;color:var(--muted);font-size:13px"><span>已赢得战役</span><b id="wins" style="color:var(--gold)">0</b><span>最高时代</span><b id="bestEra" style="color:var(--gold)">原始部落</b></div><button id="reset" style="width:100%;margin-top:10px" onclick="resetGame()">重置本地存档</button></section>
+<div class="footer">自动保存在本机 · 无需联网 · 竖屏触控优化</div></main><div id="toast"></div>
+<script>
+const eras=[
+{name:"原始部落",icon:"🪵",desc:"石斧与篝火，是文明最初的力量。",enemy:"🐗",enemyName:"野兽敌群",cost:100},
+{name:"石器王国",icon:"🪨",desc:"石制武器与部落协作，让疆域不断扩大。",enemy:"🦴",enemyName:"敌对部落",cost:180},
+{name:"青铜帝国",icon:"🛡️",desc:"冶炼与城墙，开启有组织的军团战争。",enemy:"⚔️",enemyName:"青铜军团",cost:280},
+{name:"中世纪王朝",icon:"🏰",desc:"骑士、弓箭手与坚固城堡统治战场。",enemy:"🐉",enemyName:"黑暗军团",cost:420},
+{name:"工业时代",icon:"⚙️",desc:"蒸汽机械与火炮改变战争规模。",enemy:"🚂",enemyName:"机械军团",cost:600},
+{name:"现代强国",icon:"🛩️",desc:"装甲、航空与现代战术全面升级。",enemy:"🚁",enemyName:"敌方装甲师",cost:850},
+{name:"未来文明",icon:"🚀",desc:"能量武器与智能机甲，迈向星际时代。",enemy:"🤖",enemyName:"叛变机甲",cost:999999}
+];
+const fresh=()=>({gold:120,food:80,tech:0,power:0,era:0,hp:100,wins:0});
+let s;try{s=JSON.parse(localStorage.getItem("ew_save"))||fresh()}catch(e){s=fresh()}
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem("ew_save",JSON.stringify(s));render()}
+function msg(t){let x=$("toast");x.textContent=t;x.style.opacity=1;clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>x.style.opacity=0,1400)}
+function log(t){$("log").innerHTML=t+"<br>"+$("log").innerHTML}
+function gather(k){if(k==="food")s.food+=25;else s.gold+=20;log(k==="food"?"采集队带回了 25 单位粮食。":"探索队找到 20 枚金币。");save()}
+function research(){if(s.food<15)return msg("粮食不足！");s.food-=15;s.tech+=20;log("学者完成研究，科技点 +20。");save()}
+function recruit(t){let food=t==="warrior"?30:t==="elite"?50:0,gold=t==="archer"?25:0,stat=t==="warrior"?10:t==="archer"?14:28;if(s.food<food||s.gold<gold)return msg("资源不足！");s.food-=food;s.gold-=gold;s.power+=Math.round(stat*(1+s.era*.18));log("新部队加入军团，战力提升！");save()}
+function heal(){if(s.food<20)return msg("粮食不足！");s.food-=20;s.hp=Math.min(100,s.hp+30);log("军队完成休整，士气恢复。");save()}
+function upgradeEra(){let e=eras[s.era];if(s.era>=eras.length-1)return msg("已达到最高时代！");if(s.tech<e.cost)return msg("科技点不足，还需要 "+(e.cost-s.tech));s.tech-=e.cost;s.era++;s.power+=25;log("文明进化！进入 "+eras[s.era].name+"，军队战力提升。");save()}
+function battle(){if(s.power<10)return msg("先招募一些士兵再出征！");let strength=s.power*(.75+Math.random()*.5),enemy=45+s.era*32+s.wins*8;if(strength>=enemy){let reward=35+s.era*15;s.gold+=reward;s.food+=20;s.tech+=15;s.wins++;log("🏆 胜利！击退敌军，获得 "+reward+" 金币、20 粮食和 15 科技点。")}else{s.hp=Math.max(15,s.hp-22);s.power=Math.max(0,s.power-5);log("⚠️ 战斗失利！损失部分战力，休整后再来挑战。")}save()}
+function resetGame(){if(confirm("确定清空本机游戏存档并重新开始吗？")){s=fresh();localStorage.removeItem("ew_save");$("log").textContent="新的文明开始了！";save();msg("存档已重置")}}
+function render(){let e=eras[s.era];$("gold").textContent=s.gold;$("food").textContent=s.food;$("power").textContent=s.power;$("eraIcon").textContent=e.icon;$("eraName").textContent=e.name;$("eraDesc").textContent=e.desc;$("eraProgress").style.width=Math.min(100,s.tech/e.cost*100)+"%";$("eraHint").textContent="进化进度："+s.tech+" / "+e.cost+" 科技点";$("evolveBtn").disabled=s.tech<e.cost||s.era===eras.length-1;$("myHp").textContent=s.hp;$("myBar").style.width=s.hp+"%";$("enemyHp").textContent=100;$("enemyBar").style.width="100%";$("enemyArmy").textContent=e.enemy;$("enemyName").innerHTML=e.enemyName+" · <span id='enemyHp'>100</span>%";$("myArmy").textContent=s.era>=5?"🪖":s.era>=3?"🏇":"🗡️";$("wins").textContent=s.wins;$("bestEra").textContent=e.name}
+render();
+</script></body></html>
